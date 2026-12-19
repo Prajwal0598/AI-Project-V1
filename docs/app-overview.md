@@ -86,22 +86,33 @@ Relay Pro (₹2,999/month, 7-day trial) is Relay's own SaaS subscription, billed
 architecturally separate from the per-business Razorpay payments above at every layer: own module
 (`modules/billing/`), own webhook route (`/webhooks/razorpay/billing`), own webhook secret
 (`RAZORPAY_BILLING_WEBHOOK_SECRET`), own tables (`SubscriptionPlan`/`Subscription`/`BillingEvent`), and its own
-credential pair (`RELAY_BILLING_RAZORPAY_KEY_ID`/`SECRET`, read only by `RazorpayBillingProvider` and the
-worker's `billing-sweep` job — never `RAZORPAY_KEY_ID`/`SECRET`, which is the per-business fallback above).
+credential pair (`RELAY_BILLING_RAZORPAY_KEY_ID`/`SECRET`, read only by `RazorpayBillingProvider` in the api —
+never `RAZORPAY_KEY_ID`/`SECRET`, which is the per-business fallback above).
 `EntitlementService.canUseRelay()` gates only the AI auto-reply capability on each channel webhook — a lapsed
 subscription never blocks dashboard/Settings access.
 
-**Current state (single-merchant bootstrap):** `RELAY_BILLING_RAZORPAY_KEY_ID`/`SECRET` are set to the SAME
-physical Razorpay test account already connected for Prajwal Studio's own customer payments — a deliberate,
-temporary choice while Relay has exactly one merchant, made possible because the credential pair is already
-its own dedicated config rather than reusing `RAZORPAY_KEY_ID`/`SECRET` literally.
+**Cancellation:** `SubscriptionService.cancel()` tells Razorpay immediately — an ACTIVE subscription with
+`cancel_at_cycle_end: true` (no further charges, access kept through `currentPeriodEnd`), a trial or failing one
+cancelled outright (nothing more is owed). It can't wait for the period to end: Razorpay charges the next cycle at
+exactly that moment. Razorpay can't reactivate a cancelled subscription, so Resume only applies to subscriptions with
+no Razorpay subscription behind them; everyone else subscribes again once access ends. The worker's daily
+`billing-sweep` only updates Relay's own rows (marks ended cancellations CANCELLED, expires stale trials) and makes
+no Razorpay calls, so the worker needs no billing credentials. Policy wording for merchants lives on `/refund-policy`.
 
-**Planned migration (before onboarding other merchants):** move to two genuinely separate Razorpay accounts —
-Account A, owned by RelayShift Technologies Pvt Ltd, handling only `merchant → Relay` subscription billing;
-Account B (and beyond), one per merchant, handling only `customer → merchant` order payments. Since the
-credential pair is already isolated, this migration is purely an env var change (`RELAY_BILLING_RAZORPAY_KEY_ID`/
-`SECRET` + `RAZORPAY_BILLING_WEBHOOK_SECRET` pointed at the new account) — no changes needed to
-`modules/billing/` or `jobs/billing-sweep.ts`.
+**Trials:** each business gets one free trial (`Subscription.trialStart` set). Subscribing again creates a Razorpay
+subscription with no `start_at`, so the first month is charged during Checkout; until the activation webhook arrives
+the row is EXPIRED with `currentPeriodEnd` null (no access), and checkout reopens that same subscription rather than
+creating another, so a payment can't be orphaned by a second click.
+
+**Accounts:** billing uses RelayShift Technologies Pvt Ltd's own Razorpay account; each merchant connects their own
+Razorpay account for `customer → merchant` order payments (Settings → Payments).
+
+**Switching test → live keys:** Razorpay plans and subscriptions don't carry over between modes, so alongside the
+new `RELAY_BILLING_RAZORPAY_KEY_ID`/`SECRET` + `RAZORPAY_BILLING_WEBHOOK_SECRET`, set a new
+`RELAY_DEFAULT_PLAN_CODE` (e.g. `RELAY_PRO_LIVE`). On boot the api creates that plan row, the first checkout
+creates the matching live Razorpay plan, and checkout never reopens a subscription that belongs to an older plan.
+Test-mode subscription rows left over from before the switch are not billed by the live account and should be
+reviewed (Platform page) and reset by hand.
 
 ## 6. Proactive AI Suggestions (the "Opportunities" system)
 

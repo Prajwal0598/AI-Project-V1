@@ -30,6 +30,7 @@ export default function AboutPage() {
 
       <h2>Policies</h2>
       <p>See our <a href="/terms" style={{ color: "var(--purple)" }}>Terms of Service</a>, <a href="/privacy" style={{ color: "var(--purple)" }}>Privacy Policy</a>,{" "}
+      <a href="/refund-policy" style={{ color: "var(--purple)" }}>Refund &amp; Cancellation Policy</a>,{" "}
       <a href="/cookies" style={{ color: "var(--purple)" }}>Cookie Policy</a>, and <a href="/data-deletion" style={{ color: "var(--purple)" }}>Data Deletion</a> instructions.</p>
     </LegalPage>
   );

@@ -32,11 +32,13 @@ export default function TermsOfServicePage() {
 
       <h2>3. RelayShift subscription and fees</h2>
       <p>RelayShift is offered on a paid monthly subscription billed through Razorpay Subscriptions. The current plan
-      is ₹2,999 per month with a 7-day free trial. You provide a payment method through Razorpay when you start the
-      trial, and after the trial ends the subscription renews automatically every month until it is cancelled.</p>
+      is ₹2,999 per month, and your first subscription starts with a 7-day free trial. You provide a payment method
+      through Razorpay when you start the trial, and after the trial ends the subscription renews automatically every
+      month until it is cancelled.</p>
       <p>You can cancel from Settings in the dashboard. Cancellation takes effect at the end of the current billing
       period, and you keep access until then. If a payment fails or the subscription ends, paid features such as AI
-      auto-replies stop; you can still sign in to your dashboard.</p>
+      auto-replies stop; you can still sign in to your dashboard. Cancellations and refunds are covered in detail by
+      our <a href="/refund-policy" style={{ color: "var(--purple)" }}>Refund &amp; Cancellation Policy</a>.</p>
 
       <h2>4. Customer payments</h2>
       <p>Where a Merchant enables online payment collection, payments from the Merchant's customers are processed by

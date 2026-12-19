@@ -7,7 +7,7 @@ import { SiteFooter } from "./site-footer";
 export { LEGAL_ENTITY_NAME };
 // single contact address shown on the Privacy, Terms, Cookie and Data Deletion pages
 export const LEGAL_CONTACT_EMAIL = "privacy@relayshift.in";
-export const LEGAL_LAST_UPDATED = "26 November 2026";
+export const LEGAL_LAST_UPDATED = "19 December 2026";
 
 export function LegalPage({ title, children, showLastUpdated = true }: { title: string; children: ReactNode; showLastUpdated?: boolean }) {
   return (

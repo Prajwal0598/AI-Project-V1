@@ -75,7 +75,7 @@ export class RazorpayBillingProvider {
     return { id: result.id, shortUrl: result.short_url };
   }
 
-  /** cancelAtCycleEnd=false means cancel immediately — used by the deferred-cancellation sweep once the period has already ended. */
+  /** cancelAtCycleEnd=true stops the next renewal but keeps the current paid cycle; false cancels immediately. */
   async cancelSubscription(providerSubscriptionId: string, cancelAtCycleEnd: boolean): Promise<void> {
     await this.request(`/subscriptions/${providerSubscriptionId}/cancel`, "POST", { cancel_at_cycle_end: cancelAtCycleEnd });
   }

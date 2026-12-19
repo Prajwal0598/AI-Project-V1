@@ -240,6 +240,7 @@ export interface Subscription {
   trialEnd: string | null;
   cancelAtPeriodEnd: boolean;
   cancelledAt: string | null;
+  providerSubscriptionId: string | null;
   plan: SubscriptionPlan;
 }
 

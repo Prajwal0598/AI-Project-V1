@@ -234,6 +234,7 @@ export default function SettingsPage() {
     api.billing.history().then(r => setBillingHistory(r.items)).catch(console.error);
   }
   useEffect(loadBilling, []);
+  const subscriptionEnded = subscription?.status === "CANCELLED" && (!subscription.currentPeriodEnd || new Date(subscription.currentPeriodEnd) <= new Date());
 
   // Razorpay Checkout opens with the subscription_id our backend already created — success here only means
   // the authorisation payment was submitted, NOT that the subscription is active; only the webhook does that
@@ -264,6 +265,7 @@ export default function SettingsPage() {
   }
 
   async function cancelSubscription() {
+    if (!window.confirm("Cancel your RelayShift subscription? You keep access until the end of the current period and won't be charged again. This can't be undone — you'd need to subscribe again later.")) return;
     setBillingError("");
     try { setSubscription(await api.billing.cancel()); } catch (err) { setBillingError(err instanceof Error ? err.message : "Could not cancel the subscription."); }
   }
@@ -351,21 +353,24 @@ export default function SettingsPage() {
             {subscription.status === "TRIAL" && `● Trial — ends ${fmtBillingDate(subscription.trialEnd)}`}
             {subscription.status === "PAYMENT_FAILED" && "● Payment failed — retrying"}
             {subscription.status === "PAST_DUE" && "● Past due — action needed"}
-            {subscription.status === "CANCELLED" && `● Cancelling — access ends ${fmtBillingDate(subscription.currentPeriodEnd)}`}
-            {(subscription.status === "EXPIRED" || subscription.status === "SUSPENDED") && "● Inactive"}
+            {subscription.status === "CANCELLED" && (subscriptionEnded ? "● Cancelled" : `● Cancelling — access ends ${fmtBillingDate(subscription.currentPeriodEnd)}`)}
+            {(subscription.status === "EXPIRED" || subscription.status === "SUSPENDED") && (subscription.status === "EXPIRED" && !subscription.currentPeriodEnd && subscription.providerSubscriptionId ? "● Waiting for payment confirmation" : "● Inactive")}
           </p>
           {(subscription.status === "ACTIVE" || subscription.status === "TRIAL") && !subscription.cancelAtPeriodEnd && (
             <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Next billing date: {fmtBillingDate(subscription.currentPeriodEnd)}</p>
+          )}
+          {subscription.cancelAtPeriodEnd && subscription.status !== "CANCELLED" && (
+            <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Cancelled — you keep access until {fmtBillingDate(subscription.currentPeriodEnd)} and won't be charged again.</p>
           )}
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             {(subscription.status === "PAYMENT_FAILED" || subscription.status === "PAST_DUE") && (
               <button className="primary-button" onClick={startCheckout} disabled={checkingOut}>{checkingOut ? "Opening…" : "Update payment method"}</button>
             )}
-            {(subscription.status === "EXPIRED" || subscription.status === "SUSPENDED") && (
+            {(subscription.status === "EXPIRED" || subscription.status === "SUSPENDED" || subscriptionEnded) && (
               <button className="primary-button" onClick={startCheckout} disabled={checkingOut}>{checkingOut ? "Opening…" : "Reactivate subscription"}</button>
             )}
             {subscription.cancelAtPeriodEnd
-              ? <button className="primary-button" onClick={resumeSubscription}>Resume Subscription</button>
+              ? !subscription.providerSubscriptionId && subscription.status !== "CANCELLED" && <button className="primary-button" onClick={resumeSubscription}>Resume Subscription</button>
               : (subscription.status === "ACTIVE" || subscription.status === "TRIAL") && <button onClick={cancelSubscription}>Cancel Subscription</button>}
           </div>
           {billingHistory.length > 0 && (

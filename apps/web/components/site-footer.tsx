@@ -5,6 +5,7 @@ const FOOTER_LINKS = [
   ["About", "/about"],
   ["Privacy Policy", "/privacy"],
   ["Terms of Service", "/terms"],
+  ["Refund Policy", "/refund-policy"],
   ["Cookie Policy", "/cookies"],
   ["Data Deletion", "/data-deletion"],
 ] as const;

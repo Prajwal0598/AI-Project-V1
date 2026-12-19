@@ -27,8 +27,8 @@ export default function CookiePolicyPage() {
 
       <h2>4. What we do not use</h2>
       <p>RelayShift's own pages do not use advertising cookies or analytics tools, and RelayShift does not currently
-      provide a cookie banner or preference manager. The public pages (sign-in, About, Privacy, Terms, Cookies, and Data
-      Deletion) do not load the third-party scripts described in section 2.</p>
+      provide a cookie banner or preference manager. The public pages (sign-in, About, Privacy, Terms, Refund Policy,
+      Cookies, and Data Deletion) do not load the third-party scripts described in section 2.</p>
 
       <h2>5. Customers' messaging channels</h2>
       <p>When a customer messages a Merchant on WhatsApp, Instagram, or email, any cookies used are set by that
